@@ -1,0 +1,153 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Praja Sanket — Officials Dashboard</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    /* Basic styling to display complaints side by side */
+    .category-section {
+      margin-bottom: 2rem;
+      border: 1px solid #ccc;
+      padding: 1rem;
+      border-radius: 5px;
+      background: #f9f9f9;
+    }
+    .category-section h2 {
+      text-transform: capitalize;
+      border-bottom: 1px solid #ddd;
+      padding-bottom: 0.5rem;
+      margin-bottom: 1rem;
+      cursor: pointer;
+    }
+    .complaint-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .complaint-card {
+      width: calc(33% - 1rem); /* Three cards per row */
+      margin-bottom: 1rem;
+      padding: 0.5rem;
+      background: white;
+      border-radius: 4px;
+      box-shadow: 0 0 5px #ccc;
+    }
+    /* Responsive for smaller screens */
+    @media (max-width: 768px) {
+      .complaint-card {
+        width: calc(50% - 1rem); /* Two cards per row */
+      }
+    }
+    @media (max-width: 480px) {
+      .complaint-card {
+        width: 100%; /* One card per row */
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="form-card">
+      <h2>Officials Dashboard</h2>
+      <div id="complaints-admin">
+        Loading complaints...
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const adminList = document.getElementById('complaints-admin');
+    const STATUS_STEPS = ["Pending", "Processing", "In Progress", "Completed"];
+
+    // Load all complaints from backend
+    async function loadComplaints() {
+      try {
+        const res = await fetch('http://localhost:5000/complaints');
+        const data = await res.json();
+
+        if (data.length === 0) {
+          adminList.innerHTML = '<p>No complaints submitted yet.</p>';
+          return;
+        }
+
+        // Group complaints by category
+        const complaintsByCategory = data.reduce((acc, complaint) => {
+          const category = complaint.category || 'Uncategorized';
+          if (!acc[category]) acc[category] = [];
+          acc[category].push(complaint);
+          return acc;
+        }, {});
+
+        // Clear previous content
+        adminList.innerHTML = '';
+
+        // Iterate over categories and render complaints under each category
+        for (const [category, complaints] of Object.entries(complaintsByCategory)) {
+          const categorySection = document.createElement('div');
+          categorySection.classList.add('category-section');
+
+          const categoryTitle = document.createElement('h2');
+          categoryTitle.textContent = category;
+          
+          // Toggle the display of complaints when clicking category title
+          categoryTitle.onclick = () => {
+            const complaintContainer = categorySection.querySelector('.complaint-container');
+            complaintContainer.style.display = complaintContainer.style.display === 'none' ? 'flex' : 'none';
+          };
+          categorySection.appendChild(categoryTitle);
+
+          const complaintContainer = document.createElement('div');
+          complaintContainer.classList.add('complaint-container');
+          complaintContainer.style.display = 'none';  // Initially hidden
+          
+          complaints.forEach(item => {
+            const div = document.createElement('div');
+            div.classList.add('complaint-card');
+            div.innerHTML = `
+              <h3>${item.subject}</h3>
+              <p><strong>Description:</strong> ${item.description}</p>
+              <p><strong>Location:</strong> ${item.locationName || `Lat: ${item.latitude}, Lon: ${item.longitude}`}</p>
+              <p><strong>Reporter:</strong> ${item.reporter}</p>
+              <p><strong>Status:</strong> <span id="status-${item.id}">${item.status}</span></p>
+              <button onclick="updateStatus(${item.id})">Next Status</button>
+            `;
+            complaintContainer.appendChild(div);
+          });
+
+          categorySection.appendChild(complaintContainer);
+          adminList.appendChild(categorySection);
+        }
+
+      } catch (err) {
+        console.error(err);
+        adminList.innerHTML = '<p>Error fetching complaints. Make sure backend is running.</p>';
+      }
+    }
+
+    loadComplaints();
+
+    // Update complaint status to next stage
+    async function updateStatus(id) {
+      try {
+        const res = await fetch(`http://localhost:5000/update-status/${id}`, { method: 'PUT' });
+        const result = await res.json();
+        if (result.success) {
+          const currentStatusEl = document.getElementById(`status-${id}`);
+          const currentIndex = STATUS_STEPS.indexOf(currentStatusEl.textContent);
+          if (currentIndex < STATUS_STEPS.length - 1) {
+            currentStatusEl.textContent = STATUS_STEPS[currentIndex + 1];
+          }
+        } else {
+          alert('Error updating status.');
+        }
+      } catch (err) {
+        console.error(err);
+        alert('Server error. Make sure backend is running.');
+      }
+    }
+  </script>
+</body>
+</html>

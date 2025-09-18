@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Praja Sanket — Track Reports</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <nav>
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="report.html">Report Issue</a></li>
+        <li><a href="track.html" class="active">Track Reports</a></li>
+        <li><a href="admin-login.html">Officials</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <section class="form-card">
+      <h2>Track Your Complaints</h2>
+      <div id="complaints-container">
+        <p>Loading complaints...</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <small>© 2025 Praja Sanket. All rights reserved.</small>
+  </footer>
+
+  <script>
+    async function fetchComplaints() {
+      const container = document.getElementById('complaints-container');
+      try {
+        const res = await fetch('http://localhost:5000/complaints');
+        const complaints = await res.json();
+
+        if(complaints.length === 0){
+          container.innerHTML = '<p>No complaints submitted yet.</p>';
+          return;
+        }
+
+        let html = '<div class="complaints-list">';
+        complaints.forEach(c => {
+          const loc = c.locationName || (c.latitude && c.longitude ? `Lat:${c.latitude}, Lon:${c.longitude}` : 'Not provided');
+          html += `
+            <div class="complaint-card">
+              <h3>${c.subject} (${c.category})</h3>
+              <p><strong>Description:</strong> ${c.description}</p>
+              <p><strong>Location:</strong> ${loc}</p>
+              <p><strong>Status:</strong> <span class="status ${c.status.toLowerCase().replace(' ','-')}">${c.status}</span></p>
+            </div>
+          `;
+        });
+        html += '</div>';
+        container.innerHTML = html;
+
+        // Refresh every 10 seconds for live updates
+        setTimeout(fetchComplaints, 10000);
+
+      } catch(err) {
+        console.error(err);
+        container.innerHTML = '<p>Failed to load complaints. Make sure backend is running.</p>';
+      }
+    }
+
+    fetchComplaints();
+  </script>
+</body>
+</html>

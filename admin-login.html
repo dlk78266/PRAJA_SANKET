@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Praja Sanket — Officials Login</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main>
+    <section class="form-card">
+      <h2>Officials Login</h2>
+      <form id="admin-login-form">
+        <div class="form-group">
+          <label for="username">Username</label>
+          <input type="text" id="username" required placeholder="Enter your username">
+        </div>
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" required placeholder="Enter your password">
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="button">Login</button>
+        </div>
+      </form>
+      <p id="login-msg" style="color:red; text-align:center; margin-top:10px;"></p>
+    </section>
+  </main>
+
+  <script>
+    const loginForm = document.getElementById('admin-login-form');
+    const loginMsg = document.getElementById('login-msg');
+
+    loginForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value.trim();
+
+      // For demo purposes: simple hardcoded official credentials
+      const officials = [
+        { username: 'dlk', password: 'dlk123' },
+        { username: 'chinni', password: 'chinni123' }
+      ];
+
+      const official = officials.find(o => o.username === username && o.password === password);
+
+      if(official){
+        // Redirect to officials dashboard
+        window.location.href = 'officials.html';
+      } else {
+        loginMsg.textContent = 'Invalid username or password';
+      }
+    });
+  </script>
+</body>
+</html>

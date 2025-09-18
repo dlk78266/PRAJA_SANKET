@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Praja Sanket — Submit Issue</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <nav>
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="report.html" class="active">Report Issue</a></li>
+        <li><a href="track.html">Track Reports</a></li>
+        <li><a href="admin-login.html">Officials</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <section class="form-card">
+      <h2>Submit a Civic Issue</h2>
+
+      <form id="complaint-form">
+        <!-- Issue Details -->
+        <div class="form-section">
+          <h3>Issue Details</h3>
+          <div class="form-group">
+            <label for="subject">Subject</label>
+            <input id="subject" name="subject" required placeholder="Brief title (e.g., Pothole on Main St)">
+          </div>
+          <div class="form-group">
+            <label for="category">Category</label>
+            <select id="category" name="category" required>
+              <option value="">-- Pick a category --</option>
+              <option>Sanitation</option>
+              <option>Roads & Infrastructure</option>
+              <option>Drainage</option>
+              <option>Streetlight</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="description">Description</label>
+            <textarea id="description" name="description" rows="4" placeholder="Describe the issue"></textarea>
+          </div>
+          <div class="form-group">
+            <label for="photo">Photo (optional)</label>
+            <input id="photo" name="photo" type="file" accept="image/*">
+            <img id="photo-preview" class="hidden preview-img" alt="preview">
+          </div>
+        </div>
+
+        <!-- Location -->
+        <div class="form-section">
+          <h3>Location</h3>
+          <div class="location-mode">
+            <button id="get-location" type="button" class="button small">Use my location</button>
+            <button id="pick-manual" type="button" class="button small ghost">Enter manually</button>
+          </div>
+          <div id="coords-fields">
+            <input id="latitude" placeholder="Latitude" readonly>
+            <input id="longitude" placeholder="Longitude" readonly>
+          </div>
+          <div id="manual-location" class="hidden">
+            <input id="location-name" placeholder="Type location (optional)">
+          </div>
+        </div>
+
+        <!-- Reporter Info -->
+        <div class="form-section">
+          <h3>Your Info</h3>
+          <div class="form-group">
+            <label for="reporter-name">Your Name (optional)</label>
+            <input id="reporter-name" name="reporter-name" placeholder="Name or anonymous">
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="form-actions">
+          <button type="submit" class="button">Submit</button>
+          <a href="index.html" class="button ghost">Cancel</a>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <footer>
+    <small>© 2025 Praja Sanket. All rights reserved.</small>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
